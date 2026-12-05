@@ -40,7 +40,7 @@ function card(p){
 }
 function form(){const p=ed;return '<div class="modal"><div class="sheet"><h3 style="margin:0">'+(p.isNew?"Add item":"Edit item")+'</h3>'+
   '<div><label>Name</label><input id="f_name" value="'+esc(p.name)+'"></div>'+
-  '<div class="row"><div style="flex:1"><label>Price (type the number only)</label><div style="position:relative"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none">GH₵</span><input id="f_price" inputmode="decimal" placeholder="e.g. 150" style="padding-left:54px" value="'+esc(priceInput(p.price))+'"></div></div><div style="flex:1"><label>Category</label><input id="f_cat" placeholder="e.g. Camping" value="'+esc(p.cat)+'"></div></div>'+
+  '<div class="row"><div style="flex:1"><label>Price (type the number only)</label><input id="f_price" inputmode="decimal" placeholder="e.g. 150" value="'+esc(fmtPrice(p.price))+'"></div><div style="flex:1"><label>Category</label><input id="f_cat" placeholder="e.g. Camping" value="'+esc(p.cat)+'"></div></div>'+
   '<div><label>Description</label><textarea id="f_desc" rows="3">'+esc(p.desc)+'</textarea></div>'+
   '<div><label>Photo</label>'+(okImg(p.img)?'<img class="pv" src="'+esc(p.img)+'" alt=""><br>':"")+(p.uploading?'<p style="margin:6px 0">Uploading photo…</p>':'<input id="f_img" type="file" accept="image/*">')+'</div>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input id="f_sold" type="checkbox" style="width:auto"'+(p.sold?" checked":"")+'> Mark as sold out</label>'+
@@ -67,6 +67,9 @@ async function login(){
   catch(e){authed=false;pw="";sessionStorage.removeItem("aa_pw");render();note(e.message,true)}
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw")login()});
+// Price box: GH₵ is added automatically when you leave the box, and removed while you type
+document.addEventListener("focusout",e=>{if(e.target.id==="f_price")e.target.value=fmtPrice(priceInput(e.target.value))});
+document.addEventListener("focusin",e=>{if(e.target.id==="f_price")e.target.value=priceInput(e.target.value)});
 document.addEventListener("change",async e=>{
   if(e.target.id!=="f_img"||!e.target.files[0])return;
   readForm();ed.uploading=true;render();note("Uploading photo…");
