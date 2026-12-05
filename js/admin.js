@@ -3,6 +3,13 @@ const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const okImg=u=>typeof u==="string"&&/^(https:\/\/|data:image\/|[\w\-\/.]+\.(jpe?g|png|webp|gif)$)/i.test(u);
 let pw=sessionStorage.getItem("aa_pw")||"",authed=false,products=null,ed=null,loadErr="";
 
+function fmtPrice(v){
+  v=String(v==null?"":v).trim();if(!v)return "";
+  const n=v.replace(/^GH[₵C¢]?\s*/i,"").replace(/,/g,"");
+  if(/^\d+(\.\d{1,2})?$/.test(n)){const x=Number(n);return "GH₵ "+x.toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(x)?0:2,maximumFractionDigits:2})}
+  return v;
+}
+function priceInput(v){const n=String(v==null?"":v).trim().replace(/^GH[₵C¢]?\s*/i,"").replace(/,/g,"");return /^\d+(\.\d{1,2})?$/.test(n)?n:String(v==null?"":v).trim()}
 function api(body){
   return fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({password:pw},body))})
     .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("Error "+r.status));return d});
@@ -28,17 +35,17 @@ async function persist(){
 }
 function card(p){
   const ph=okImg(p.img)?'<img src="'+esc(p.img)+'" alt="">':"⛺";
-  return '<article class="card'+(p.sold?" out":"")+'"><div class="ph">'+ph+'</div><span class="pb">'+esc(p.price||"—")+'</span>'+(p.sold?'<span class="sold">Sold out</span>':"")+
+  return '<article class="card'+(p.sold?" out":"")+'"><div class="ph">'+ph+'</div><span class="pb">'+esc(fmtPrice(p.price)||"—")+'</span>'+(p.sold?'<span class="sold">Sold out</span>':"")+
   '<div class="body"><div class="cat">'+esc(p.cat||"General")+'</div><h3 class="name">'+esc(p.name)+'</h3><p class="desc">'+esc(p.desc)+'</p><div class="acts"><button class="btn sm" data-edit="'+esc(p.id)+'">Edit</button></div></div></article>';
 }
 function form(){const p=ed;return '<div class="modal"><div class="sheet"><h3 style="margin:0">'+(p.isNew?"Add item":"Edit item")+'</h3>'+
   '<div><label>Name</label><input id="f_name" value="'+esc(p.name)+'"></div>'+
-  '<div class="row"><div style="flex:1"><label>Price</label><input id="f_price" placeholder="GH₵ 100" value="'+esc(p.price)+'"></div><div style="flex:1"><label>Category</label><input id="f_cat" placeholder="e.g. Camping" value="'+esc(p.cat)+'"></div></div>'+
+  '<div class="row"><div style="flex:1"><label>Price (type the number only)</label><input id="f_price" inputmode="decimal" placeholder="e.g. 150" value="'+esc(fmtPrice(p.price))+'"></div><div style="flex:1"><label>Category</label><input id="f_cat" placeholder="e.g. Camping" value="'+esc(p.cat)+'"></div></div>'+
   '<div><label>Description</label><textarea id="f_desc" rows="3">'+esc(p.desc)+'</textarea></div>'+
   '<div><label>Photo</label>'+(okImg(p.img)?'<img class="pv" src="'+esc(p.img)+'" alt=""><br>':"")+(p.uploading?'<p style="margin:6px 0">Uploading photo…</p>':'<input id="f_img" type="file" accept="image/*">')+'</div>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input id="f_sold" type="checkbox" style="width:auto"'+(p.sold?" checked":"")+'> Mark as sold out</label>'+
   '<div class="row"><button class="btn pri" id="save" style="flex:1"'+(p.uploading?" disabled":"")+'>Save &amp; publish</button><button class="btn" id="cancel">Cancel</button>'+(p.isNew?"":'<button class="btn danger" id="del">Delete</button>')+'</div></div></div>'}
-function readForm(){ed.name=$("#f_name").value.trim();ed.price=$("#f_price").value.trim();ed.cat=$("#f_cat").value.trim();ed.desc=$("#f_desc").value.trim();ed.sold=$("#f_sold").checked}
+function readForm(){ed.name=$("#f_name").value.trim();ed.price=priceInput($("#f_price").value);ed.cat=$("#f_cat").value.trim();ed.desc=$("#f_desc").value.trim();ed.sold=$("#f_sold").checked}
 function render(){
   if(!authed){
     $("#app").innerHTML='<div class="wrap admin-wrap"><div class="panel" style="max-width:380px;margin:70px auto"><h3>Admin login</h3><p>Enter the admin password to manage items.</p><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn pri" id="login" style="margin-top:12px;width:100%">Log in</button></div></div>';
@@ -60,6 +67,9 @@ async function login(){
   catch(e){authed=false;pw="";sessionStorage.removeItem("aa_pw");render();note(e.message,true)}
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw")login()});
+// Price box: GH₵ is added automatically when you leave the box, and removed while you type
+document.addEventListener("focusout",e=>{if(e.target.id==="f_price")e.target.value=fmtPrice(priceInput(e.target.value))});
+document.addEventListener("focusin",e=>{if(e.target.id==="f_price")e.target.value=priceInput(e.target.value)});
 document.addEventListener("change",async e=>{
   if(e.target.id!=="f_img"||!e.target.files[0])return;
   readForm();ed.uploading=true;render();note("Uploading photo…");
