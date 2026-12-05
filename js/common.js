@@ -2,7 +2,7 @@ const P1="0559780907",P2="0534825693",MAIL="adventureawaits2006@gmail.com";
 const NAV=[["index.html","Home"],["shop.html","Shop"],["about.html","About"],["contact.html","Contact"]];
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const okImg=u=>typeof u==="string"&&(u.indexOf("data:image/")===0||/^[\w\-\/.]+\.(jpe?g|png|webp|gif)$/i.test(u));
+const okImg=u=>typeof u==="string"&&/^(https:\/\/|data:image\/|[\w\-\/.]+\.(jpe?g|png|webp|gif)$)/i.test(u);
 const PRODUCTS=[];
 // Items come from the live API; data/products.js is only a fallback (offline / nothing saved yet)
 const loaded=fetch("/api/products",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>Array.isArray(d.products)?d.products:(window.PRODUCTS||[])).catch(()=>window.PRODUCTS||[]).then(l=>{PRODUCTS.splice(0,PRODUCTS.length,...l)});
