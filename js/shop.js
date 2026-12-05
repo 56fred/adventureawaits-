@@ -9,4 +9,5 @@ function render(){
 }
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;render()}});
 document.addEventListener("click",e=>{const t=e.target.closest(".chip[data-cat]");if(t){cat=t.dataset.cat;render()}});
-render();
+$("#grid").innerHTML='<div class="empty">Loading…</div>';
+loaded.then(render);

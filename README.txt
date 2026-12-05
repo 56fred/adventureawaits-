@@ -2,23 +2,32 @@ ADVENTUREAWAITS WEBSITE
 =======================
 0559780907 / 0534825693 | adventureawaits2006@gmail.com
 
-PAGES
-  index.html    Home (hero, latest items, categories)
-  shop.html     Full catalogue with search and categories
-  about.html    About us and how to order (edit the text)
-  contact.html  Call / text / email + message box
-  404.html      "Page not found"
-  admin.html    PRIVATE: add/edit items (keep on your computer, do not upload)
+HOW IT WORKS
+  The public pages load items from /api/products (Vercel Function + Vercel Blob storage).
+  admin.html is password protected. When the admin saves, the change is published
+  automatically (live within a few seconds). No files to download or upload.
 
-OTHER FILES
-  css/style.css, js/*.js, data/products.js (your items)
-  robots.txt, sitemap.xml (replace YOUR-DOMAIN.com with your real domain)
+FILES
+  index.html, shop.html, about.html, contact.html, 404.html   public pages
+  admin.html            admin page (password login)
+  css/style.css, js/*.js
+  api/products.js       PUBLIC: returns the saved items
+  api/admin.js          PRIVATE: login check, save items, upload photos
+  package.json          installs @vercel/blob
+  data/products.js      sample items, used only until the admin saves for the first time
+  robots.txt, sitemap.xml
 
-TEST: double-click index.html.
+ONE-TIME VERCEL SETUP
+  1. Upload ALL files (including the api folder and package.json) to GitHub.
+  2. Vercel -> your project -> Storage -> Create Database -> Blob. Choose PUBLIC
+     access, connect it to the project (adds BLOB_READ_WRITE_TOKEN automatically).
+  3. Vercel -> Settings -> Environment Variables -> add
+        ADMIN_PASSWORD = (a long password only the admin knows)
+     for Production (and Preview if you use it).
+  4. Redeploy (Deployments -> ... -> Redeploy), or push any small change to GitHub.
+  5. Open https://YOUR-SITE/admin.html, log in, add items.
 
-UPDATE ITEMS
-  1. Open admin.html, add/edit/delete items, click "Download products.js".
-  2. Replace data/products.js with the downloaded file and upload it.
-
-GO ONLINE: upload everything EXCEPT admin.html to a static host
-(Netlify, GitHub Pages, Cloudflare Pages, or normal hosting).
+NOTES
+  - Changing ADMIN_PASSWORD needs a redeploy to take effect.
+  - Deleting an item does not delete its photo file from Blob storage (harmless).
+  - Offline / double-clicking index.html shows the sample items from data/products.js.

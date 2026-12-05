@@ -188,3 +188,12 @@ footer.foot{background:radial-gradient(900px 320px at 88% 0%,rgba(242,177,52,.16
 .crow span{color:#d6ece6}
 .flogo{display:flex;align-items:center;gap:10px}
 .flogo .ico{width:28px;height:28px;color:#f2b134}
+
+/* ---------- phone tweaks ---------- */
+@media(max-width:600px){
+.hero:before{top:16px;right:16px;width:54px;height:54px;box-shadow:0 0 40px 14px rgba(242,177,52,.4)}
+}
+
+/* ---------- admin ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c3524;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;box-shadow:var(--shadow);font-weight:600;max-width:90%;text-align:center}
+.toast.err{background:var(--warn)}
